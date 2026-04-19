@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>对账协同流程图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    padding: 40px;
+    font-size: 13px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+  }
+  .page-subtitle { color: #888; margin-bottom: 40px; font-size: 14px; }
+
+  /* Flowchart Container */
+  .flowchart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+
+  /* Swimlanes */
+  .swimlanes {
+    display: grid;
+    grid-template-columns: 180px 1fr 180px;
+    gap: 24px;
+    width: 100%;
+    max-width: 1100px;
+    margin-bottom: 40px;
+  }
+  .swimlane-header {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+    text-align: center;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 16px;
+  }
+  .swimlane-pool {
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+    padding: 12px 8px;
+    min-height: 60px;
+  }
+
+  /* Pool container */
+  .pool-container {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e0e0e0;
+    padding: 32px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .pool-label {
+    position: absolute;
+    top: -14px;
+    left: 32px;
+    background: #1a1a2e;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Lane rows */
+  .lane-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 180px;
+    gap: 24px;
+    margin-bottom: 0;
+    align-items: flex-start;
+  }
+
+  .lane-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    padding: 8px;
+    border-radius: 8px;
+    margin-bottom: 0;
+    margin-top: 10px;
+  }
+  .lane-label.supplier { background: #16a34a; }
+  .lane-label.platform { background: #4f46e5; }
+  .lane-label.buyer { background: #1d4ed8; }
+
+  .lane-content {
+    min-height: 50px;
+    padding: 4px 0;
+  }
+
+  /* Nodes */
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: default;
+    transition: all 0.2s;
+    max-width: 220px;
+    margin: 0 auto;
+  }
+  .node:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .node .emoji { font-size: 20px; margin-bottom: 6px; }
+  .node .title { font-weight: 700; margin-bottom: 3px; }
+  .node .desc { font-size: 11px; opacity: 0.75; font-weight: 400; }
+
+  .node-start { background: linear-gradient(135deg, #1a1a2e, #16213e); color: #fff; border: none; }
+  .node-action { background: #fff; border: 2px solid #4f46e5; color: #1a1a2e; }
+  .node-supplier { background: #f0fdf4; border: 2px solid #16a34a; color: #1a1a2e; }
+  .node-buyer { background: #eff6ff; border: 2px solid #1d4ed8; color: #1a1a2e; }
+  .node-confirm { background: #fffbeb; border: 2px solid #d97706; color: #1a1a2e; }
+  .node-dispute { background: #fef2f2; border: 2px solid #dc2626; color: #1a1a2e; }
+  .node-invoice { background: #f5f3ff; border: 2px solid #7c3aed; color: #1a1a2e; }
+  .node-end { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none; }
+  .node-split { background: #fff; border: 2px dashed #888; color: #555; }
+
+  .node .badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #e53935;
+    color: #fff;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .node .badge-green { background: #16a34a; }
+
+  /* Connectors */
+  .connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    padding: 0;
+  }
+  .connector-line {
+    width: 2px;
+    background: #c0c0c0;
+    position: relative;
+  }
+  .connector-line.active { background: #4f46e5; }
+  .connector-arrow {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid #c0c0c0;
+  }
+  .connector-arrow.active { border-top-color: #4f46e5; }
+
+  .connector-short { height: 20px; }
+  .connector-mid { height: 36px; }
+  .connector-long { height: 52px; }
+
+  /* Branch */
+  .branch-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .branch-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 180px;
+    gap: 24px;
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .branch-lanes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .branch-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin: 0 auto;
+    display: block;
+    width: fit-content;
+  }
+  .branch-yes { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .branch-no { background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
+
+  .diamond {
+    background: #fff;
+    border: 2px solid #4f46e5;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    transform: rotate(0deg);
+    min-width: 140px;
+    color: #1a1a2e;
+    box-shadow: 0 2px 8px rgba(79,70,229,0.15);
+  }
+
+  /* Horizontal connector */
+  .h-connector {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 4px 0;
+  }
+  .h-line {
+    flex: 1;
+    height: 2px;
+    background: #c0c0c0;
+  }
+  .h-line.active { background: #4f46e5; }
+  .h-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c0c0c0;
+    flex-shrink: 0;
+  }
+  .h-dot.active { background: #4f46e5; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 40px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .legend-line { width: 24px; height: 2px; border-radius: 1px; }
+
+  /* Legend color swatches */
+  .sw-supplier { background: #f0fdf4; border: 2px solid #16a34a; }
+  .sw-buyer { background: #eff6ff; border: 2px solid #1d4ed8; }
+  .sw-platform { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+  .sw-action { background: #fff; border: 2px solid #4f46e5; }
+  .sw-confirm { background: #fffbeb; border: 2px solid #d97706; }
+  .sw-dispute { background: #fef2f2; border: 2px solid #dc2626; }
+  .sw-invoice { background: #f5f3ff; border: 2px solid #7c3aed; }
+
+  /* Phase groups */
+  .phase-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .phase-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  /* Grid layout for parallel lanes */
+  .parallel-lanes {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 180px 1fr 180px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .pool-label-row {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  /* Legend for lanes */
+  .lane-legend {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 180px 1fr 180px;
+    gap: 24px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-title">对账协同 — 业务流程图</div>
+<div class="page-subtitle">采购商 × 供应商 全流程协同，含对账、确认、异议处理与发票开具</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot sw-platform"></div> 系统自动</div>
+  <div class="legend-item"><div class="legend-dot sw-action"></div> 平台操作</div>
+  <div class="legend-item"><div class="legend-dot sw-supplier"></div> 供应商操作</div>
+  <div class="legend-item"><div class="legend-dot sw-buyer"></div> 采购商操作</div>
+  <div class="legend-item"><div class="legend-dot sw-confirm"></div> 确认环节</div>
+  <div class="legend-item"><div class="legend-dot sw-dispute"></div> 异议处理</div>
+  <div class="legend-item"><div class="legend-dot sw-invoice"></div> 发票环节</div>
+  <div class="legend-item"><div class="legend-line" style="background:#c0c0c0;"></div> 流程线</div>
+  <div class="legend-item"><div class="legend-line" style="background:#4f46e5;"></div> 当前路径</div>
+</div>
+
+<div style="height:32px;"></div>
+
+<!-- FLOWCHART -->
+<div class="pool-container">
+  <div class="pool-label">对账协同主流程</div>
+
+  <!-- ===== PHASE 1: Initiation ===== -->
+  <div class="phase-group">
+    <div class="phase-label">阶段一 · 对账单生成</div>
+
+    <div class="parallel-lanes">
+      <!-- Supplier lane label -->
+      <div class="lane-label supplier">供应商</div>
+
+      <!-- Platform / Center lane -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px;">
+        <!-- System: Auto-generate or manual create -->
+        <div class="node node-action" style="width:200px;">
+          <div class="emoji">⚙️</div>
+          <div class="title">系统自动汇总</div>
+          <div class="desc">ERP / 订单系统同步采购订单 + 入库单数据</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line active"></div>
+          <div class="connector-arrow active"></div>
+        </div>
+        <div class="node node-action" style="background:#f8f9ff;border-color:#4f46e5;width:220px;">
+          <div class="emoji">📋</div>
+          <div class="title">生成对账单</div>
+          <div class="desc">系统按账期自动生成 / 手动创建</div>
+        </div>
+        <div class="connector connector-mid">
+          <div class="connector-line active"></div>
+          <div class="connector-arrow active"></div>
+        </div>
+        <div class="node node-start" style="width:180px;">
+          <div class="emoji">🚀</div>
+          <div class="title">推送至双方</div>
+          <div class="desc">站内信 + 邮件通知采购商 & 供应商</div>
+        </div>
+      </div>
+
+      <!-- Buyer lane label -->
+      <div class="lane-label buyer">采购商</div>
+    </div>
+
+    <div class="connector connector-long">
+      <div class="connector-line active"></div>
+      <div class="connector-arrow active"></div>
+    </div>
+
+    <!-- ===== PHASE 2: Parallel Confirmation ===== -->
+    <div class="phase-label">阶段二 · 双方协同确认</div>
+
+    <!-- Branch: Supplier Confirm -->
+    <div class="branch-row" style="margin-bottom:16px;">
+      <!-- Supplier side -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px;">
+        <div class="node node-supplier" style="width:160px;">
+          <div class="emoji">👀</div>
+          <div class="title">供应商核对</div>
+          <div class="desc">核对明细行，确认送货数量与金额</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line active"></div>
+          <div class="connector-arrow active"></div>
+        </div>
+        <div class="node node-supplier" style="border-color:#16a34a;background:#f0fdf4;width:160px;">
+          <div class="emoji">✅</div>
+          <div class="title">供应商确认</div>
+          <div class="desc">在线确认，签署电子确认函</div>
+          <span class="badge badge-green" style="position:absolute;top:-8px;right:-8px;">✓</span>
+        </div>
+      </div>
+
+      <!-- Center: XOR gate -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px;">
+        <div style="text-align:center;font-size:11px;color:#888;font-weight:700;">任一方未确认</div>
+        <div class="diamond">等待确认中</div>
+        <div style="font-size:11px;color:#888;margin-top:4px;">双方均确认后<br>进入下一阶段</div>
+      </div>
+
+      <!-- Buyer side -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px;">
+        <div class="node node-buyer" style="width:160px;">
+          <div class="emoji">👀</div>
+          <div class="title">采购商核对</div>
+          <div class="desc">核对入库数量，确认收货数据</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line"></div>
+          <div class="connector-arrow"></div>
+        </div>
+        <div class="node node-buyer" style="border-color:#1d4ed8;background:#eff6ff;width:160px;">
+          <div class="emoji">✅</div>
+          <div class="title">采购商确认</div>
+          <div class="desc">在线确认，签署电子确认函</div>
+          <span class="badge badge-green" style="position:absolute;top:-8px;right:-8px;">✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Merge line -->
+    <div class="connector connector-mid">
+      <div class="connector-line"></div>
+      <div class="connector-arrow"></div>
+    </div>
+
+    <!-- ===== PHASE 3: Dispute or Proceed ===== -->
+    <div class="phase-label">阶段三 · 差异处理 / 开票发起</div>
+
+    <!-- Branch: No Dispute -->
+    <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="branch-label branch-yes">✓ 无异议 → 直接进入开票</div>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- Dispute Branch -->
+    <div class="branch-row" style="margin-bottom:16px;">
+      <!-- Supplier: Raise dispute -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px;">
+        <div class="node node-dispute" style="width:160px;">
+          <div class="emoji">⚠️</div>
+          <div class="title">提交异议</div>
+          <div class="desc">填写异议类型、数量/单价差异说明，上传凭证</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line" style="background:#dc2626;"></div>
+          <div class="connector-arrow" style="border-top-color:#dc2626;"></div>
+        </div>
+        <div class="node node-dispute" style="border-color:#dc2626;background:#fef2f2;width:160px;">
+          <div class="emoji">💬</div>
+          <div class="title">协商沟通</div>
+          <div class="desc">在线沟通 + 提交补充凭证</div>
+        </div>
+        <div class="connector connector-mid">
+          <div class="connector-line" style="background:#dc2626;"></div>
+          <div class="connector-arrow" style="border-top-color:#dc2626;"></div>
+        </div>
+        <!-- Dispute resolution diamond -->
+        <div class="diamond" style="border-color:#d97706;background:#fffbeb;font-size:11px;min-width:120px;">
+          差异已解决？<br>
+          <span style="font-weight:400;font-size:10px;color:#888;">（yes/no）</span>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line" style="background:#dc2626;"></div>
+          <div class="connector-arrow" style="border-top-color:#dc2626;"></div>
+        </div>
+        <!-- Dispute YES -->
+        <div class="branch-label branch-yes" style="margin-bottom:8px;">✓ 已解决</div>
+        <div class="node node-confirm" style="border-color:#16a34a;background:#f0fdf4;width:160px;">
+          <div class="emoji">🤝</div>
+          <div class="title">达成一致</div>
+          <div class="desc">记录协商结果，更新对账金额</div>
+        </div>
+      </div>
+
+      <!-- Center: status -->
+      <div style="display:flex;flex-direction:column;align-items:center;padding-top:8px;">
+        <div style="font-size:11px;font-weight:700;color:#dc2626;background:#fef2f2;padding:4px 12px;border-radius:20px;border:1px solid #fca5a5;">
+          🔴 异议处理中
+        </div>
+        <div style="font-size:11px;color:#888;margin-top:16px;text-align:center;line-height:1.6;">
+          采购商可见<br>供应商提交<br>的异议详情
+        </div>
+      </div>
+
+      <!-- Buyer: Respond to dispute -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px;">
+        <div class="node node-buyer" style="border-color:#1d4ed8;background:#eff6ff;width:160px;">
+          <div class="emoji">📂</div>
+          <div class="title">接收异议</div>
+          <div class="desc">查收异议通知，查看异议明细行</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line"></div>
+          <div class="connector-arrow"></div>
+        </div>
+        <div class="node node-buyer" style="border-color:#1d4ed8;background:#eff6ff;width:160px;">
+          <div class="emoji">💬</div>
+          <div class="title">回复异议</div>
+          <div class="desc">提交核对说明或同意差异处理方案</div>
+        </div>
+        <div class="connector connector-mid">
+          <div class="connector-line"></div>
+          <div class="connector-arrow"></div>
+        </div>
+        <!-- Dispute NO: escalate -->
+        <div class="branch-label branch-no">✗ 无法解决 → 升级</div>
+        <div class="connector connector-short">
+          <div class="connector-line" style="background:#888;"></div>
+          <div class="connector-arrow" style="border-top-color:#888;"></div>
+        </div>
+        <div class="node node-split" style="width:140px;">
+          <div class="emoji">⬆️</div>
+          <div class="title">升级处理</div>
+          <div class="desc">转工单系统或线下法务处理</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Merge after dispute -->
+    <div class="connector connector-mid">
+      <div class="connector-line active"></div>
+      <div class="connector-arrow active"></div>
+    </div>
+
+    <!-- ===== PHASE 4: Invoice ===== -->
+    <div class="phase-label">阶段四 · 发票开具</div>
+
+    <div class="parallel-lanes">
+      <div class="lane-label supplier">供应商</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px;">
+        <div class="node node-invoice" style="width:180px;">
+          <div class="emoji">📝</div>
+          <div class="title">填写开票信息</div>
+          <div class="desc">发票类型、税率、金额、抬头、纳税人识别号</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line active"></div>
+          <div class="connector-arrow active"></div>
+        </div>
+        <div class="node node-invoice" style="border-color:#7c3aed;background:#f5f3ff;width:180px;">
+          <div class="emoji">🔍</div>
+          <div class="title">采购商预览确认</div>
+          <div class="desc">供应商提交 → 采购商预览发票样式</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line active"></div>
+          <div class="connector-arrow active"></div>
+        </div>
+        <div class="node node-invoice" style="width:180px;">
+          <div class="emoji">🧾</div>
+          <div class="title">正式开具发票</div>
+          <div class="desc">供应商通过发票管理系统正式开票</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line active"></div>
+          <div class="connector-arrow active"></div>
+        </div>
+        <div class="node node-invoice" style="border-color:#7c3aed;background:#f5f3ff;width:180px;">
+          <div class="emoji">📤</div>
+          <div class="title">推送电子发票</div>
+          <div class="desc">PDF / OFD 格式推送至采购商</div>
+        </div>
+      </div>
+      <div class="lane-label buyer">采购商</div>
+    </div>
+
+    <!-- Final merge -->
+    <div class="connector connector-mid">
+      <div class="connector-line active"></div>
+      <div class="connector-arrow active"></div>
+    </div>
+
+    <!-- ===== PHASE 5: Complete ===== -->
+    <div class="parallel-lanes">
+      <div class="lane-label supplier" style="opacity:0;">&nbsp;</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px;">
+        <div class="node node-buyer" style="border-color:#1d4ed8;background:#eff6ff;width:180px;">
+          <div class="emoji">📥</div>
+          <div class="title">采购商接收 & 入账</div>
+          <div class="desc">接收发票，确认入账，更新应收数据</div>
+        </div>
+        <div class="connector connector-short">
+          <div class="connector-line active"></div>
+          <div class="connector-arrow active"></div>
+        </div>
+        <div class="node node-end" style="width:180px;">
+          <div class="emoji">🎉</div>
+          <div class="title">对账完成</div>
+          <div class="desc">归档对账单 + 发票，系统记录完整日志</div>
+        </div>
+      </div>
+      <div class="lane-label buyer" style="opacity:0;">&nbsp;</div>
+    </div>
+
+  </div><!-- end phase group -->
+
+</div><!-- end pool container -->
+
+<!-- Footer note -->
+<div style="max-width:1100px;margin:32px auto 0;text-align:center;font-size:12px;color:#aaa;">
+  流程图说明：菱形为判断节点，实线箭头表示主要路径，虚线表示异常/升级路径。异议升级路径由系统工单或线下处理，本图不详述。
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>对账协同系统 - 原型示意图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    font-size: 14px;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff;
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 24px; }
+  .header-logo { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .header-logo span { color: #4fc3f7; }
+  .header-nav { display: flex; gap: 4px; }
+  .header-nav a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .header-nav a:hover, .header-nav a.active { background: rgba(255,255,255,0.1); color: #fff; }
+  .header-right { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+  .header-badge { background: #e53935; color: #fff; border-radius: 10px; padding: 2px 8px; font-size: 11px; }
+
+  /* Layout */
+  .layout { display: flex; margin-top: 56px; min-height: calc(100vh - 56px); }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background: #fff;
+    border-right: 1px solid #e8e8e8;
+    padding: 20px 0;
+    flex-shrink: 0;
+    position: fixed;
+    top: 56px;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section { margin-bottom: 8px; }
+  .sidebar-title {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 20px 4px;
+    font-weight: 600;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    color: #555;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    font-size: 14px;
+  }
+  .sidebar-item:hover { background: #f5f7ff; color: #1a1a2e; }
+  .sidebar-item.active { background: #eef2ff; color: #4f46e5; border-left-color: #4f46e5; font-weight: 600; }
+  .sidebar-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-item .count {
+    margin-left: auto;
+    background: #fee;
+    color: #e53935;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* Main Content */
+  .main {
+    flex: 1;
+    margin-left: 220px;
+    padding: 28px 32px;
+    max-width: 1200px;
+  }
+
+  /* Page Title */
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+  }
+  .page-subtitle { color: #888; font-size: 14px; margin-bottom: 24px; }
+
+  /* Stats Cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #eee;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    transition: all 0.2s;
+  }
+  .stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-1px); }
+  .stat-card .label { font-size: 12px; color: #999; margin-bottom: 8px; }
+  .stat-card .value { font-size: 26px; font-weight: 700; }
+  .stat-card .sub { font-size: 12px; color: #aaa; margin-top: 4px; }
+  .stat-card .value.blue { color: #4f46e5; }
+  .stat-card .value.green { color: #16a34a; }
+  .stat-card .value.orange { color: #ea580c; }
+  .stat-card .value.red { color: #dc2626; }
+
+  /* Filter Bar */
+  .filter-bar {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar select, .filter-bar input {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    outline: none;
+    color: #333;
+    background: #fafafa;
+    transition: border 0.2s;
+  }
+  .filter-bar select:focus, .filter-bar input:focus { border-color: #4f46e5; background: #fff; }
+  .filter-bar input[type="date"] { width: 140px; }
+
+  .btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-primary:hover { background: #4338ca; box-shadow: 0 2px 8px rgba(79,70,229,0.3); }
+  .btn-outline { background: #fff; color: #4f46e5; border: 1px solid #4f46e5; }
+  .btn-outline:hover { background: #eef2ff; }
+  .btn-ghost { background: transparent; color: #666; border: 1px solid #ddd; }
+  .btn-ghost:hover { background: #f5f5f5; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-warning { background: #ea580c; color: #fff; }
+
+  .filter-bar .spacer { flex: 1; }
+
+  /* Table */
+  .table-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .table-header h3 { font-size: 15px; font-weight: 600; flex: 1; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: #f8f9fc;
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 12px;
+    color: #888;
+    font-weight: 600;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+  }
+  tbody tr { transition: background 0.15s; border-bottom: 1px solid #f5f5f5; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fafbff; }
+  tbody td { padding: 13px 16px; font-size: 13px; vertical-align: middle; }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-pending { background: #fff7ed; color: #ea580c; }
+  .status-pending .status-dot { background: #ea580c; }
+  .status-confirmed { background: #f0fdf4; color: #16a34a; }
+  .status-confirmed .status-dot { background: #16a34a; }
+  .status-disputed { background: #fef2f2; color: #dc2626; }
+  .status-disputed .status-dot { background: #dc2626; }
+  .status-invoiced { background: #eef2ff; color: #4f46e5; }
+  .status-invoiced .status-dot { background: #4f46e5; }
+  .status-draft { background: #f9f9f9; color: #888; }
+  .status-draft .status-dot { background: #888; }
+
+  .amount { font-weight: 700; font-size: 14px; }
+  .amount small { font-weight: 400; color: #aaa; font-size: 11px; }
+
+  .party-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .party-buyer { background: #dbeafe; color: #1d4ed8; }
+  .party-supplier { background: #dcfce7; color: #15803d; }
+
+  .action-btns { display: flex; gap: 6px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 900px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .modal-header h2 { font-size: 18px; font-weight: 700; }
+  .modal-header p { font-size: 13px; color: #888; margin-top: 4px; }
+
+  .modal-body { padding: 24px 28px; }
+
+  .modal-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: #f5f5f5;
+    padding: 4px;
+    border-radius: 10px;
+    width: fit-content;
+  }
+  .modal-tab {
+    padding: 7px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #666;
+    border: none;
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .modal-tab.active { background: #fff; color: #1a1a2e; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+  /* Detail Grid */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .detail-card {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid #eee;
+  }
+  .detail-card .title { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; font-weight: 600; }
+  .detail-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .label { color: #888; }
+  .detail-row .value { font-weight: 600; }
+
+  /* Line Items */
+  .line-items { margin-bottom: 20px; }
+  .line-items h4 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .line-table { width: 100%; border-collapse: collapse; border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+  .line-table th { background: #f8f9fc; padding: 9px 12px; text-align: left; font-size: 12px; color: #888; font-weight: 600; }
+  .line-table td { padding: 10px 12px; font-size: 13px; border-top: 1px solid #f5f5f5; }
+  .line-table tbody tr:hover { background: #fafbff; }
+
+  .diff-positive { color: #dc2626; font-weight: 700; }
+  .diff-negative { color: #16a34a; font-weight: 700; }
+  .diff-zero { color: #888; }
+
+  /* Reconciliation Status */
+  .recon-status {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .recon-card {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    border: 2px solid #eee;
+  }
+  .recon-card.agreed { border-color: #16a34a; background: #f0fdf4; }
+  .recon-card.disputed { border-color: #ea580c; background: #fff7ed; }
+  .recon-card.unmatched { border-color: #dc2626; background: #fef2f2; }
+  .recon-card .val { font-size: 22px; font-weight: 700; }
+  .recon-card .lbl { font-size: 12px; color: #888; margin-top: 4px; }
+  .recon-card.agreed .val { color: #16a34a; }
+  .recon-card.disputed .val { color: #ea580c; }
+  .recon-card.unmatched .val { color: #dc2626; }
+
+  /* Chat / Comment */
+  .comment-section { margin-top: 20px; }
+  .comment-section h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .comment-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; max-height: 200px; overflow-y: auto; }
+  .comment-item { display: flex; gap: 10px; }
+  .comment-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .comment-bubble { flex: 1; }
+  .comment-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 3px; }
+  .comment-name { font-size: 13px; font-weight: 700; }
+  .comment-role { font-size: 11px; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+  .comment-time { font-size: 11px; color: #aaa; }
+  .comment-text { background: #f5f5f5; border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; }
+  .comment-item.supplier .comment-role { background: #dcfce7; color: #15803d; }
+  .comment-item.buyer .comment-role { background: #dbeafe; color: #1d4ed8; }
+  .comment-input { display: flex; gap: 8px; }
+  .comment-input input { flex: 1; border: 1px solid #e0e0e0; border-radius: 8px; padding: 9px 14px; font-size: 13px; outline: none; }
+  .comment-input input:focus { border-color: #4f46e5; }
+
+  .modal-footer {
+    padding: 16px 28px 24px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    border-top: 1px solid #eee;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #f0f0f0;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    transition: all 0.15s;
+  }
+  .close-btn:hover { background: #e0e0e0; }
+
+  /* Invoice section */
+  .invoice-section {
+    border: 2px dashed #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+    background: #fafafa;
+  }
+  .invoice-section h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .invoice-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 12px; color: #666; font-weight: 600; }
+  .form-group input, .form-group select { border: 1px solid #e0e0e0; border-radius: 7px; padding: 8px 12px; font-size: 13px; outline: none; }
+  .form-group input:focus, .form-group select:focus { border-color: #4f46e5; }
+
+  /* Timeline */
+  .timeline { display: flex; align-items: flex-start; gap: 0; margin-bottom: 20px; padding: 16px; background: #f8f9fc; border-radius: 10px; }
+  .timeline-item { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+  .timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: #e0e0e0;
+    z-index: 0;
+  }
+  .timeline-item.done:not(:last-child)::after { background: #4f46e5; }
+  .timeline-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    z-index: 1;
+    position: relative;
+  }
+  .timeline-item.done .timeline-dot { background: #4f46e5; color: #fff; }
+  .timeline-item.active .timeline-dot { background: #4f46e5; color: #fff; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,0.4)} 50%{box-shadow:0 0 0 8px rgba(79,70,229,0)} }
+  .timeline-label { font-size: 11px; color: #888; margin-top: 6px; text-align: center; font-weight: 600; }
+  .timeline-item.done .timeline-label, .timeline-item.active .timeline-label { color: #4f46e5; }
+  .timeline-date { font-size: 10px; color: #aaa; }
+
+  /* Invoice Preview */
+  .invoice-preview {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 24px;
+    background: #fff;
+    font-family: 'Georgia', serif;
+    margin-top: 16px;
+  }
+  .invoice-preview .inv-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+  .invoice-preview .inv-title { font-size: 20px; font-weight: 700; font-family: -apple-system, sans-serif; }
+  .invoice-preview .inv-num { color: #4f46e5; font-weight: 700; }
+  .invoice-preview table { margin-top: 16px; }
+  .invoice-preview td { border: 1px solid #ddd; padding: 8px 12px; }
+  .invoice-preview .inv-total { background: #f8f9fc; font-weight: 700; }
+
+  /* Notification Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #1a1a2e;
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.3s ease;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } }
+
+  .hidden { display: none !important; }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">账务<span>通</span></div>
+    <nav class="header-nav">
+      <a href="#">仪表盘</a>
+      <a href="#" class="active">对账协同</a>
+      <a href="#">发票管理</a>
+      <a href="#">结算管理</a>
+      <a href="#">数据报表</a>
+    </nav>
+  </div>
+  <div class="header-right">
+    <span>供应商：李氏供应链</span>
+    <span class="header-badge">3 条待办</span>
+    <div class="comment-avatar" style="width:32px;height:32px;background:#4f46e5;font-size:13px;">李</div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">对账管理</div>
+      <div class="sidebar-item active">
+        <span class="icon">📋</span> 对账单列表
+        <span class="count">8</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">🔍</span> 历史对账
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">📄</span> 发票管理
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">协同</div>
+      <div class="sidebar-item">
+        <span class="icon">💬</span> 消息中心
+        <span class="count">5</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">⚠️</span> 异议工单
+        <span class="count">2</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">基础数据</div>
+      <div class="sidebar-item"><span class="icon">🏢</span> 合作伙伴</div>
+      <div class="sidebar-item"><span class="icon">📦</span> 商品目录</div>
+      <div class="sidebar-item"><span class="icon">📝</span> 合同管理</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">系统</div>
+      <div class="sidebar-item"><span class="icon">⚙️</span> 账号设置</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="page-title">对账协同</div>
+    <div class="page-subtitle">采购商与供应商协同完成账务核对、一致性确认及发票开具</div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">本月对账金额</div>
+        <div class="value blue">¥ 2,847,500</div>
+        <div class="sub">涉及 24 笔对账单</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">待确认</div>
+        <div class="value orange">¥ 386,200</div>
+        <div class="sub">8 笔等待双方确认</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">已开票</div>
+        <div class="value green">¥ 1,842,100</div>
+        <div class="sub">23 张发票已开具</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">异议中</div>
+        <div class="value red">¥ 124,800</div>
+        <div class="sub">3 笔存在差异争议</div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar">
+      <select>
+        <option>全部状态</option>
+        <option>待确认</option>
+        <option>已确认</option>
+        <option>异议中</option>
+        <option>已开票</option>
+      </select>
+      <select>
+        <option>全部采购商</option>
+        <option>华润万家零售</option>
+        <option>京东零售</option>
+        <option>永辉超市</option>
+      </select>
+      <select>
+        <option>全部账期</option>
+        <option>2026年3月</option>
+        <option>2026年2月</option>
+        <option>2026年1月</option>
+      </select>
+      <input type="date" value="2026-03-01">
+      <span style="color:#aaa;font-size:13px;">至</span>
+      <input type="date" value="2026-03-31">
+      <input type="text" placeholder="🔍 搜索对账单号 / 采购商 / 供应商" style="flex:1;min-width:200px;">
+      <div class="spacer"></div>
+      <button class="btn btn-primary">+ 新建对账单</button>
+      <button class="btn btn-outline">导出</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3>对账清单</h3>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+          <span style="font-size:12px;color:#999;">已选 3 项</span>
+          <button class="btn btn-sm btn-success">批量确认</button>
+          <button class="btn btn-sm btn-warning">发起开票</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAll"></th>
+            <th>对账单号</th>
+            <th>采购商</th>
+            <th>供应商</th>
+            <th>账期</th>
+            <th>对账金额</th>
+            <th>确认状态</th>
+            <th>开票状态</th>
+            <th>更新时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><strong>RZ-202603-0042</strong></td>
+            <td><span class="party-badge party-buyer">🏪 华润万家</span></td>
+            <td><span class="party-badge party-supplier">🏭 光明乳业</span></td>
+            <td>2026年3月</td>
+            <td><span class="amount">¥ 286,400<small>.00</small></span></td>
+            <td><span class="status status-confirmed"><span class="status-dot"></span>双方已确认</span></td>
+            <td><span class="status status-invoiced"><span class="status-dot"></span>已开票</span></td>
+            <td>2026-04-15</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-ghost" onclick="openDetail()">详情</button>
+                <button class="btn btn-sm btn-ghost">下载</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><strong>RZ-202603-0041</strong></td>
+            <td><span class="party-badge party-buyer">🏪 永辉超市</span></td>
+            <td><span class="party-badge party-supplier">🏭 李氏供应链</span></td>
+            <td>2026年3月</td>
+            <td><span class="amount">¥ 158,700<small>.00</small></span></td>
+            <td><span class="status status-pending"><span class="status-dot"></span>待确认</span></td>
+            <td><span class="status status-draft"><span class="status-dot"></span>待开票</span></td>
+            <td>2026-04-14</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-ghost" onclick="openDetail()">详情</button>
+                <button class="btn btn-sm btn-primary" onclick="openDetail()">去确认</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><strong>RZ-202603-0040</strong></td>
+            <td><span class="party-badge party-buyer">🏪 京东零售</span></td>
+            <td><span class="party-badge party-supplier">🏭 中粮粮油的</span></td>
+            <td>2026年3月</td>
+            <td><span class="amount">¥ 423,100<small>.00</small></span></td>
+            <td><span class="status status-disputed"><span class="status-dot"></span>异议中</span></td>
+            <td><span class="status status-draft"><span class="status-dot"></span>待开票</span></td>
+            <td>2026-04-13</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-ghost" onclick="openDetail()">详情</button>
+                <button class="btn btn-sm btn-outline" onclick="openDispute()">处理异议</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><strong>RZ-202603-0039</strong></td>
+            <td><span class="party-badge party-buyer">🏪 华润万家</span></td>
+            <td><span class="party-badge party-supplier">🏭 光明乳业</span></td>
+            <td>2026年3月</td>
+            <td><span class="amount">¥ 97,600<small>.00</small></span></td>
+            <td><span class="status status-confirmed"><span class="status-dot"></span>双方已确认</span></td>
+            <td><span class="status status-invoiced"><span class="status-dot"></span>已开票</span></td>
+            <td>2026-04-12</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-ghost" onclick="openDetail()">详情</button>
+                <button class="btn btn-sm btn-ghost">下载</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><strong>RZ-202603-0038</strong></td>
+            <td><span class="party-badge party-buyer">🏪 永辉超市</span></td>
+            <td><span class="party-badge party-supplier">🏭 李氏供应链</span></td>
+            <td>2026年3月</td>
+            <td><span class="amount">¥ 54,800<small>.00</small></span></td>
+            <td><span class="status status-pending"><span class="status-dot"></span>待确认</span></td>
+            <td><span class="status status-draft"><span class="status-dot"></span>待开票</span></td>
+            <td>2026-04-11</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-ghost" onclick="openDetail()">详情</button>
+                <button class="btn btn-sm btn-primary" onclick="openDetail()">去确认</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="padding:14px 20px;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#888;">
+        <span>显示 1-5 / 共 42 条</span>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-sm btn-ghost">上一页</button>
+          <button class="btn btn-sm btn-ghost" style="background:#4f46e5;color:#fff;">1</button>
+          <button class="btn btn-sm btn-ghost">2</button>
+          <button class="btn btn-sm btn-ghost">3</button>
+          <button class="btn btn-sm btn-ghost">...</button>
+          <button class="btn btn-sm btn-ghost">9</button>
+          <button class="btn btn-sm btn-ghost">下一页</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay hidden" id="detailModal">
+  <div class="modal" style="position:relative;">
+    <button class="close-btn" onclick="closeDetail()">✕</button>
+    <div class="modal-header">
+      <div>
+        <h2>RZ-202603-0041 · 2026年3月对账单</h2>
+        <p>永辉超市 × 李氏供应链 · 创建于 2026-04-10 · 最后更新 2026-04-14</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <!-- Timeline -->
+      <div class="timeline">
+        <div class="timeline-item done">
+          <div class="timeline-dot">✓</div>
+          <div class="timeline-label">生成对账单</div>
+          <div class="timeline-date">04-10</div>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-dot">✓</div>
+          <div class="timeline-label">供应商确认</div>
+          <div class="timeline-date">04-11</div>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-dot">2</div>
+          <div class="timeline-label">采购商确认</div>
+          <div class="timeline-date">04-14</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">4</div>
+          <div class="timeline-label">发起开票</div>
+          <div class="timeline-date">—</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot">5</div>
+          <div class="timeline-label">发票开具</div>
+          <div class="timeline-date">—</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="modal-tabs">
+        <button class="modal-tab active">对账明细</button>
+        <button class="modal-tab">差异分析</button>
+        <button class="modal-tab">发票信息</button>
+        <button class="modal-tab">协同记录</button>
+      </div>
+
+      <!-- Parties -->
+      <div class="detail-grid">
+        <div class="detail-card">
+          <div class="title">采购方（买方）</div>
+          <div class="detail-row"><span class="label">公司名称</span><span class="value">永辉超市股份有限公司</span></div>
+          <div class="detail-row"><span class="label">统一社会信用码</span><span class="value">91350000MA347XXXX</span></div>
+          <div class="detail-row"><span class="label">联系人</span><span class="value">张经理</span></div>
+          <div class="detail-row"><span class="label">联系电话</span><span class="value">138-0000-1234</span></div>
+          <div class="detail-row"><span class="label">确认状态</span><span class="value" style="color:#ea580c;">待确认 ⏳</span></div>
+        </div>
+        <div class="detail-card">
+          <div class="title">供应方（卖方）</div>
+          <div class="detail-row"><span class="label">公司名称</span><span class="value">李氏供应链管理有限公司</span></div>
+          <div class="detail-row"><span class="label">统一社会信用码</span><span class="value">91310000MA1F8YYXXX</span></div>
+          <div class="detail-row"><span class="label">联系人</span><span class="value">李总</span></div>
+          <div class="detail-row"><span class="label">联系电话</span><span class="value">139-0000-5678</span></div>
+          <div class="detail-row"><span class="label">确认状态</span><span class="value" style="color:#16a34a;">已确认 ✓</span></div>
+        </div>
+      </div>
+
+      <!-- Recon summary -->
+      <div class="section-title">对账汇总</div>
+      <div class="recon-status">
+        <div class="recon-card agreed">
+          <div class="val">¥ 148,200</div>
+          <div class="lbl">双方一致</div>
+        </div>
+        <div class="recon-card disputed">
+          <div class="val">¥ 10,500</div>
+          <div class="lbl">存在异议</div>
+        </div>
+        <div class="recon-card unmatched">
+          <div class="val">¥ 0</div>
+          <div class="lbl">未匹配项</div>
+        </div>
+      </div>
+
+      <!-- Line Items -->
+      <div class="line-items">
+        <div class="section-title">对账明细行 <span style="font-weight:400;font-size:12px;color:#888;">（共 12 条）</span></div>
+        <table class="line-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>商品名称</th>
+              <th>规格型号</th>
+              <th>采购数量</th>
+              <th>含税单价</th>
+              <th>采购金额</th>
+              <th>入库数量</th>
+              <th>差异</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>光明有机纯牛奶 250ml×12</td>
+              <td>GM-YJ-250-12</td>
+              <td>2,400 箱</td>
+              <td>¥ 48.00</td>
+              <td><strong>¥ 115,200</strong></td>
+              <td>2,400 箱</td>
+              <td class="diff-zero">—</td>
+              <td><span class="status status-confirmed" style="font-size:11px;padding:2px 8px;"><span class="status-dot"></span>一致</span></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>光明酸奶 原味 100g×8</td>
+              <td>GM-SU-100-8</td>
+              <td>800 箱</td>
+              <td>¥ 36.00</td>
+              <td><strong>¥ 28,800</strong></td>
+              <td>780 箱</td>
+              <td class="diff-negative">-20 箱 (¥720)</td>
+              <td><span class="status status-pending" style="font-size:11px;padding:2px 8px;"><span class="status-dot"></span>待确认</span></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>光明高钙牛奶 1L×6</td>
+              <td>GM-GG-1L-6</td>
+              <td>400 箱</td>
+              <td>¥ 72.00</td>
+              <td><strong>¥ 28,800</strong></td>
+              <td>420 箱</td>
+              <td class="diff-positive">+20 箱 (¥1,440)</td>
+              <td><span class="status status-disputed" style="font-size:11px;padding:2px 8px;"><span class="status-dot"></span>异议</span></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>光明风味酸奶 草莓味 200ml</td>
+              <td>GM-CB-200</td>
+              <td>500 箱</td>
+              <td>¥ 42.00</td>
+              <td><strong>¥ 21,000</strong></td>
+              <td>500 箱</td>
+              <td class="diff-zero">—</td>
+              <td><span class="status status-confirmed" style="font-size:11px;padding:2px 8px;"><span class="status-dot"></span>一致</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Invoice section -->
+      <div class="invoice-section">
+        <h4>📄 开票信息</h4>
+        <div class="invoice-form">
+          <div class="form-group">
+            <label>发票类型</label>
+            <select><option>增值税专用发票</option><option>增值税普通发票</option></select>
+          </div>
+          <div class="form-group">
+            <label>税率</label>
+            <select><option>13%</option><option>9%</option><option>6%</option></select>
+          </div>
+          <div class="form-group">
+            <label>开票金额（含税）</label>
+            <input type="text" value="¥ 148,200.00" readonly style="background:#eef2ff;color:#4f46e5;font-weight:700;">
+          </div>
+          <div class="form-group">
+            <label>发票抬头</label>
+            <input type="text" value="永辉超市股份有限公司">
+          </div>
+          <div class="form-group">
+            <label>纳税人识别号</label>
+            <input type="text" value="91350000MA347XXXX">
+          </div>
+          <div class="form-group">
+            <label>预计开票日期</label>
+            <input type="date" value="2026-04-20">
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-success btn-sm">✓ 确认对账并发起开票</button>
+          <button class="btn btn-outline btn-sm">💬 提交异议</button>
+          <button class="btn btn-ghost btn-sm">下载对账明细</button>
+        </div>
+      </div>
+
+      <!-- Comment -->
+      <div class="comment-section">
+        <h4>💬 协同沟通</h4>
+        <div class="comment-list">
+          <div class="comment-item supplier">
+            <div class="comment-avatar" style="background:#16a34a;">李</div>
+            <div class="comment-bubble">
+              <div class="comment-meta">
+                <span class="comment-name">李总</span>
+                <span class="comment-role">供应商</span>
+                <span class="comment-time">04-11 10:32</span>
+              </div>
+              <div class="comment-text">已核对完毕，数量及金额无误，请永辉确认。</div>
+            </div>
+          </div>
+          <div class="comment-item buyer">
+            <div class="comment-avatar" style="background:#1d4ed8;">张</div>
+            <div class="comment-bubble">
+              <div class="comment-meta">
+                <span class="comment-name">张经理</span>
+                <span class="comment-role">采购商</span>
+                <span class="comment-time">04-14 09:15</span>
+              </div>
+              <div class="comment-text">第3项存在数量差异，我方入库记录为420箱，请李总核实出库单据。</div>
+            </div>
+          </div>
+        </div>
+        <div class="comment-input">
+          <input type="text" placeholder="输入消息，按 Enter 发送...">
+          <button class="btn btn-primary btn-sm">发送</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDetail()">取消</button>
+      <button class="btn btn-outline">导出 PDF</button>
+      <button class="btn btn-success">✓ 确认对账</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openDetail() {
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+  function closeDetail() {
+    document.getElementById('detailModal').classList.add('hidden');
+  }
+  function openDispute() {
+    openDetail();
+  }
+
+  document.getElementById('selectAll')?.addEventListener('change', function() {
+    document.querySelectorAll('tbody input[type="checkbox"]').forEach(cb => cb.checked = this.checked);
+  });
+
+  document.querySelectorAll('.modal-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      this.parentElement.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
